@@ -12,9 +12,10 @@ import (
 func TestSyncStrategyTitle(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "strategy.md")
 	cases := []struct{ name, before, title, want string }{
-		{"new file", "", "設計", "---\ntitle: 設計\nurl:\n---\n\n"},
-		{"legacy heading", "# 設計\n\nまず調べる\n", "設計", "---\ntitle: 設計\nurl:\n---\n\nまず調べる\n"},
-		{"no heading", "メモだけ\n", "設計", "---\ntitle: 設計\nurl:\n---\n\nメモだけ\n"},
+		{"new file", "", "設計", "---\ntitle: 設計\nurl:\nsession:\n---\n\n"},
+		{"legacy heading", "# 設計\n\nまず調べる\n", "設計", "---\ntitle: 設計\nurl:\nsession:\n---\n\nまず調べる\n"},
+		{"no heading", "メモだけ\n", "設計", "---\ntitle: 設計\nurl:\nsession:\n---\n\nメモだけ\n"},
+		{"blank session is kept", "---\ntitle: 設計\nurl:\nsession:\n---\n\n本文\n", "設計", "---\ntitle: 設計\nurl:\nsession:\n---\n\n本文\n"},
 		{"rename keeps body and extra keys", "---\ntitle: 旧\nowner: me\n---\n\n本文\n", "新", "---\ntitle: 新\nowner: me\nurl:\n---\n\n本文\n"},
 	}
 	for _, c := range cases {

@@ -80,7 +80,9 @@ type strategyHeader struct {
 
 // syncStrategyHeader writes h into strategy.md's header, creating the file
 // or the header as needed. url: is always present so there is a blank to
-// fill in; done: only on a done node, session: only once there is one. A
+// fill in; done: only on a done node. session: comes blank with a new
+// header, so a node is set up for its agent session from the start; an older
+// header gains it only once there is a session, and a blank one is kept. A
 // leading "# <title>" heading from older files is folded into the header.
 func syncStrategyHeader(path string, h strategyHeader) error {
 	cur, err := os.ReadFile(path)
@@ -99,10 +101,8 @@ func syncStrategyHeader(path string, h strategyHeader) error {
 	} else {
 		fm.del("done")
 	}
-	if h.session != "" {
+	if _, has := fm.get("session"); h.session != "" || has || !ok {
 		fm.set("session", h.session)
-	} else {
-		fm.del("session")
 	}
 	out := fm.render(body)
 	if out == string(cur) {

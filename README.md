@@ -359,9 +359,9 @@ the node opens. Other `key: value` lines you add to the header are kept.
 
 A node worked on with codex or Claude Code can keep that session as
 `session: <id>` (paste the id from
-`codex resume …`). wq finds it among `~/.codex/sessions` and
+`codex resume …`); a new strategy.md comes with a blank `session:` to fill in. wq finds it among `~/.codex/sessions` and
 `~/.claude/projects` (or under `CODEX_HOME` / `CLAUDE_CONFIG_DIR`), which
-also tells it the directory to resume in; a blank `session:` clears it.
+also tells it the directory to resume in; blanking `session:` clears it.
 
 A done node also has `done:` under `url:`, holding its completion comment;
 edit it to fix a comment that was cut off or mistyped on the card (a blank
