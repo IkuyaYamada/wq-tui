@@ -5,15 +5,16 @@
 " open the next / previous node in focus (F on the board), going round,
 " without leaving vim; a node opened from outside focus is in the round
 " too, in front. Any other file opened meanwhile (:e) joins the round as
-" a detour, right after where you were, until vim ends. ZF puts the node
-" in focus or takes it out; the board catches up once vim ends, the round
-" here stays as it began.
+" a detour, right after where you were, until vim ends; files kept in
+" every round (WQ_ROUND_FILES) come in as detours from the start, after
+" the nodes. ZF puts the node in focus or takes it out; the board catches
+" up once vim ends, the round here stays as it began.
 "
 " wq passes, through the environment: WQ_START, the id of the node vim
 " opens on; WQ_FOCUS, its place in focus (0 when out of it); WQ_ROUND, a
-" file of the round, one "id<Tab>place<Tab>path" a line; WQ_RESULT, a file
-" to leave what happened in, for wq to read once vim ends (see
-" readVimResult in editor.go).
+" file of the round, one "id<Tab>place<Tab>path" a line, the id of a
+" detour being file:<path>; WQ_RESULT, a file to leave what happened in,
+" for wq to read once vim ends (see readVimResult in editor.go).
 
 set hidden " a node left with C-j keeps its undo history
 

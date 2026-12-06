@@ -43,6 +43,33 @@ type roundNode struct {
 	place int
 }
 
+// roundFiles is the files WQ_ROUND_FILES keeps in every round, after the
+// nodes, as detours: paths separated by ':', a leading ~ meaning home.
+// One that is not there, or not a file, is left out, as is a repeat.
+func roundFiles(env string) []string {
+	var files []string
+	seen := map[string]bool{}
+	for _, p := range filepath.SplitList(env) {
+		if p == "~" || strings.HasPrefix(p, "~/") {
+			home, err := os.UserHomeDir()
+			if err != nil {
+				continue
+			}
+			p = filepath.Join(home, p[1:])
+		}
+		p, err := filepath.Abs(p)
+		if err != nil || seen[p] {
+			continue
+		}
+		if fi, err := os.Stat(p); err != nil || !fi.Mode().IsRegular() {
+			continue
+		}
+		seen[p] = true
+		files = append(files, p)
+	}
+	return files
+}
+
 // vimFile is where this wq and wq.vim pass a list for the session: the
 // round going in (round), what happened coming out (result).
 func vimFile(name string) string {
@@ -136,6 +163,9 @@ func openNode(dir string, n board.Node, place int, round []roundNode) tea.Cmd {
 			}
 		}
 		lines = append(lines, r.node.ID+"\t"+strconv.Itoa(r.place)+"\t"+path)
+	}
+	for _, f := range roundFiles(os.Getenv("WQ_ROUND_FILES")) {
+		lines = append(lines, "file:"+f+"\t0\t"+f)
 	}
 	roundFile, resultFile := vimFile("round"), vimFile("result")
 	if err := os.WriteFile(roundFile, []byte(strings.Join(lines, "\n")), 0o644); err != nil {

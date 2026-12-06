@@ -49,8 +49,13 @@ func runRound(t *testing.T, start string, round []string, check string) (vimResu
 	place := map[string]string{}
 	var lines []string
 	for _, r := range round {
-		id, p, _ := strings.Cut(r, ":")
+		i := strings.LastIndex(r, ":")
+		id, p := r[:i], r[i+1:]
 		place[id] = p
+		if f, ok := strings.CutPrefix(id, "file:"); ok {
+			lines = append(lines, id+"\t"+p+"\t"+f)
+			continue
+		}
 		lines = append(lines, id+"\t"+p+"\t"+path(id))
 	}
 	for _, id := range []string{"A", "B", "C"} {
@@ -132,6 +137,50 @@ execute "normal \<C-k>"`)
 execute 'edit' tempname()`)
 	if r.last != "C" {
 		t.Errorf("ending on a detour: last %q, want C", r.last)
+	}
+}
+
+// TestNodeVimRoundFile checks that a file wq puts in the round (from
+// WQ_ROUND_FILES) is gone round as a detour: ZF leaves it alone and
+// ending on it leaves the board on the last node seen.
+func TestNodeVimRoundFile(t *testing.T) {
+	if _, err := exec.LookPath("vim"); err != nil {
+		t.Skip("vim not installed")
+	}
+	note := filepath.Join(t.TempDir(), "today.md")
+	os.WriteFile(note, []byte("メモ\n"), 0o644)
+	// A, C, the note, ZF there, C-j to A, C-k back to the note.
+	r, _ := runRound(t, "A", []string{"A:1", "C:2", "file:" + note + ":0"}, `execute "normal \<C-j>"
+execute "normal \<C-j>"
+call setline(1, "追記")
+normal ZF
+execute "normal \<C-j>"
+execute "normal \<C-k>"`)
+	if r.last != "A" || !reflect.DeepEqual(r.visited, []string{"A", "C"}) || len(r.focus) != 0 {
+		t.Errorf("last %q visited %v focus %+v", r.last, r.visited, r.focus)
+	}
+	if b, _ := os.ReadFile(note); string(b) != "追記\n" {
+		t.Errorf("the note should be saved on leaving it: %q", b)
+	}
+}
+
+// TestRoundFiles checks which WQ_ROUND_FILES paths make it into the round.
+func TestRoundFiles(t *testing.T) {
+	dir := t.TempDir()
+	a, b := filepath.Join(dir, "a.md"), filepath.Join(dir, "b.md")
+	os.WriteFile(a, nil, 0o644)
+	os.WriteFile(b, nil, 0o644)
+	home := filepath.Join(dir, "home")
+	os.MkdirAll(home, 0o755)
+	os.WriteFile(filepath.Join(home, "today.md"), nil, 0o644)
+	t.Setenv("HOME", home)
+	env := strings.Join([]string{a, filepath.Join(dir, "missing.md"), "", dir, "~/today.md", a, b}, string(filepath.ListSeparator))
+	want := []string{a, filepath.Join(home, "today.md"), b}
+	if got := roundFiles(env); !reflect.DeepEqual(got, want) {
+		t.Errorf("roundFiles = %v, want %v", got, want)
+	}
+	if got := roundFiles(""); got != nil {
+		t.Errorf("unset: %v", got)
 	}
 }
 
