@@ -177,9 +177,10 @@ func New(dir string, b *board.Board, opts ...Option) Model {
 	m.toASCII()
 	m.asciiAgain = false
 	m.cursorTo(firstOpen(b))
-	// Open on that node as the second row, with the row before it above
-	// for context. ensureVisible clamps this once the size is known.
-	m.scroll = m.layout().rowY[max(m.row-1, 0)]
+	// Open on that node as zt leaves it: at the top, with only the lane
+	// above it (and its session break) in view. ensureVisible clamps this
+	// once the size is known.
+	m.align("t")
 	m.stamp, _ = board.CurrentStamp(dir)
 	m.stats = readAllStats(dir, b)
 	b.EnsureGroupIDs(time.Now())

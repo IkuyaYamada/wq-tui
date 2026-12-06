@@ -914,7 +914,7 @@ func TestBracketSpaceCarriesTheBreak(t *testing.T) {
 	}
 }
 
-func TestStartsWithFirstOpenNodeOnTheSecondRow(t *testing.T) {
+func TestStartsWithFirstOpenNodeAtTheTop(t *testing.T) {
 	var nodes []board.Node
 	for r := 0; r < 12; r++ {
 		nodes = append(nodes, board.Node{ID: fmt.Sprint(r), Title: fmt.Sprint(r), Row: r, Done: r < 6})
@@ -925,8 +925,13 @@ func TestStartsWithFirstOpenNodeOnTheSecondRow(t *testing.T) {
 	n, _ := m.Update(tea.WindowSizeMsg{Width: 120, Height: 30})
 	m = n.(Model)
 	l := newLayout(m.b, m.width)
-	if m.row != 6 || m.scroll != l.rowY[5] {
-		t.Errorf("row %d scroll %d, want row 6 with row 5 (y=%d) at the top", m.row, m.scroll, l.rowY[5])
+	// As zt leaves it: row 6 at the top, the lane above it in view.
+	if want := l.rowY[5] + l.cardH; m.row != 6 || m.scroll != want {
+		t.Errorf("row %d scroll %d, want row 6 with only the lane above it (y=%d) at the top", m.row, m.scroll, want)
+	}
+	z := press(t, m, "z", "t")
+	if z.scroll != m.scroll {
+		t.Errorf("zt at start moved the board: %d -> %d", m.scroll, z.scroll)
 	}
 
 	// The first row has nothing above it; a short board does not scroll.
