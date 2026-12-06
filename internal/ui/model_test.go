@@ -587,6 +587,30 @@ func TestDoneNoteSetAndCleared(t *testing.T) {
 	}
 }
 
+// TestDoneLeavesFocus checks that completing a node takes it out of focus,
+// that reopening leaves it out, that F puts a done node back, and that undo
+// brings focus back with the node open.
+func TestDoneLeavesFocus(t *testing.T) {
+	m := New(t.TempDir(), &board.Board{})
+	m = press(t, m, "a", "設計", "<enter>", "F", "<space>", "済み", "<enter>")
+	id := m.selected().ID
+	if m.b.FocusIndex(id) >= 0 {
+		t.Fatalf("done but still in focus: %v", m.b.Focus)
+	}
+	m = press(t, m, "u")
+	if m.selected().Done || m.b.FocusIndex(id) != 0 {
+		t.Fatalf("undo: done %v focus %v", m.selected().Done, m.b.Focus)
+	}
+	m = press(t, m, "<space>", "<enter>", "<space>")
+	if m.selected().Done || m.b.FocusIndex(id) >= 0 {
+		t.Errorf("reopened: done %v focus %v", m.selected().Done, m.b.Focus)
+	}
+	m = press(t, m, "<space>", "<enter>", "F")
+	if !m.selected().Done || m.b.FocusIndex(id) != 0 {
+		t.Errorf("F on a done node: done %v focus %v", m.selected().Done, m.b.Focus)
+	}
+}
+
 func TestBracketSpaceAddsEmptyRows(t *testing.T) {
 	m := New(t.TempDir(), &board.Board{})
 	m = press(t, m, "a", "上", "<enter>", "o", "下", "<enter>")

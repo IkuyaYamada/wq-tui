@@ -36,7 +36,7 @@ func (b *Board) Unfocus(id string) {
 }
 
 // Focused lists the focus nodes that are on the board, in order. A done
-// node stays: it may still be on your mind.
+// node put back in focus stays: it may still be on your mind.
 func (b *Board) Focused() []string {
 	var out []string
 	for _, id := range b.Focus {

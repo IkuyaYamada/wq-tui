@@ -1578,7 +1578,8 @@ func (m *Model) keyConnect(k tea.KeyMsg) {
 }
 
 // toggleDone flips the done flag, keeping when it was completed and the
-// completion comment on the node.
+// completion comment on the node. Completing takes the node out of focus:
+// once done it is rarely still on your mind (F puts it back).
 func (m *Model) toggleDone(comment string) {
 	m.checkpoint()
 	n := m.selected()
@@ -1587,6 +1588,7 @@ func (m *Model) toggleDone(comment string) {
 	if n.Done {
 		now := time.Now()
 		n.DoneAt, n.DoneNote = &now, comment
+		m.b.Unfocus(n.ID)
 	}
 	m.save()
 	m.recordDone(*n)
